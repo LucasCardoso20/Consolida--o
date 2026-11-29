@@ -220,18 +220,28 @@ function formatDate(date: string) {
   }).format(new Date(`${date}T12:00:00`));
 }
 
-function getWhatsAppUrl(phone: string, name: string) {
+function getWhatsAppUrl(phone: string, name: string, loggedUserFirstName: string) {
   const normalizedPhone = phone.replace(/\D/g, "");
 
   const phoneWithCountryCode = normalizedPhone.startsWith("55")
     ? normalizedPhone
     : `55${normalizedPhone}`;
 
-  const message = encodeURIComponent(
-    `Olá, ${name}! Foi muito bom receber você em nosso culto. Estamos felizes por ter você conosco!`,
-  );
+ const message = encodeURIComponent(
+  `Olá ${name}, tudo bem?\nSou ${loggedUserFirstName} da Paz Church Curitiba! 😊
+
+Quero dizer que ficamos muito felizes com a sua presença.
+Que Deus continue te abençoando e fortalecendo sua fé.
+As portas da nossa igreja estarão sempre abertas para você!
+
+Queria saber se você chegou a conhecer algum Life, se sabe como funciona ou gostaria de conhecer um pouquinho mais sobre ele.`,
+);
 
   return `https://wa.me/${phoneWithCountryCode}?text=${message}`;
+}
+
+function getFirstName(fullName: string | null | undefined) {
+  return fullName?.trim().split(/\s+/)[0] || "";
 }
 
 export function VisitorDetailsPage() {
@@ -672,7 +682,7 @@ async function toggleReconciled() {
   }
 
   const nextContactStatus = getDateStatus(visitor.nextContactDate);
-
+const loggedUserFirstName = getFirstName(profile?.full_name);
   return (
     <section className="p-4 pb-24 lg:p-8 lg:pb-8"> {/* Adicionado padding */}
       <div className="mb-6">
@@ -737,7 +747,7 @@ async function toggleReconciled() {
                   <Phone size={16} className="shrink-0 text-paz-muted" />
                   {visitor.phone}
                   <a
-                    href={getWhatsAppUrl(visitor.phone, visitor.name)}
+                    href={getWhatsAppUrl(visitor.phone, visitor.name, loggedUserFirstName)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-2.5 py-0.5 text-xs font-bold text-green-600 transition hover:bg-green-500/20"

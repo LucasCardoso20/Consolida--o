@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useState} from "react";
 import { Link } from "react-router-dom";
 
 import { getVisitors } from "../lib/visitors";
+
 import type { Visitor } from "../types/visitor";
 import { useVisitorsRealtime } from "../hooks/useVisitorsRealtime";
 import { useAccess } from "../contexts/AccessContext";
@@ -36,19 +37,26 @@ function getInitials(fullName: string) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function getWhatsAppUrl(phone: string, name: string) {
+function getWhatsAppUrl(phone: string, name: string, loggedUserFirstName: string) {
   const normalizedPhone = phone.replace(/\D/g, "");
 
   const phoneWithCountryCode = normalizedPhone.startsWith("55")
     ? normalizedPhone
     : `55${normalizedPhone}`;
 
-  const message = encodeURIComponent(
-    `Olá, ${getFirstName(name)}! Foi muito bom receber você em nosso culto. Estamos felizes por ter você conosco!`,
-  );
+ const message = encodeURIComponent(
+  `Olá ${name}, tudo bem?\nSou ${loggedUserFirstName} da Paz Church Curitiba! 😊
+
+Quero dizer que ficamos muito felizes com a sua presença.
+Que Deus continue te abençoando e fortalecendo sua fé.
+As portas da nossa igreja estarão sempre abertas para você!
+
+Queria saber se você chegou a conhecer algum Life, se sabe como funciona ou gostaria de conhecer um pouquinho mais sobre ele.`,
+);
 
   return `https://wa.me/${phoneWithCountryCode}?text=${message}`;
 }
+
 
 function getTodayDate() {
   return new Date().toISOString().slice(0, 10);
@@ -85,6 +93,9 @@ function isWithoutOwner(
 
 export function DashboardPage() {
   const { profile } = useAccess();
+const loggedUserFirstName =
+  profile?.full_name?.trim().split(/\s+/)[0] || "equipe";
+
 
   const [dashboard, setDashboard] = useState({
     totalVisitors: 0,
@@ -295,7 +306,11 @@ export function DashboardPage() {
             ) : (
               <div className="mt-6 divide-y divide-paz-border">
                 {dashboard.pendingContact.slice(0, 5).map((visitor) => (
-                  <PendingVisitorItem key={visitor.id} visitor={visitor} />
+                  <PendingVisitorItem
+  key={visitor.id}
+  visitor={visitor}
+  loggedUserFirstName={loggedUserFirstName}
+/>
                 ))}
               </div>
             )}
@@ -394,9 +409,12 @@ function EmptyPendingList() {
 
 type PendingVisitorItemProps = {
   visitor: Visitor;
+  loggedUserFirstName: string;
 };
-
-function PendingVisitorItem({ visitor }: PendingVisitorItemProps) {
+function PendingVisitorItem({
+  visitor,
+  loggedUserFirstName,
+}: PendingVisitorItemProps) {
   return (
     <div className="flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between transition hover:bg-paz-soft/30 rounded-lg -mx-2 px-2">
       <Link
@@ -426,7 +444,11 @@ function PendingVisitorItem({ visitor }: PendingVisitorItemProps) {
 
         {visitor.phone && (
           <a
-            href={getWhatsAppUrl(visitor.phone, visitor.name)}
+            href={getWhatsAppUrl(
+  visitor.phone,
+  visitor.name,
+  loggedUserFirstName,
+)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-paz-primary px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-paz-hover focus:outline-none focus:ring-2 focus:ring-paz-soft"

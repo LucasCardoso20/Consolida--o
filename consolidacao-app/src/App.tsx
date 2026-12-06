@@ -10,13 +10,16 @@ import { NewVisitorPage } from "./pages/NewVisitorPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { VisitorDetailsPage } from "./pages/VisitorDetailsPage";
 import { VisitorsPage } from "./pages/VisitorsPage";
-
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 export default function App() {
   return (
     <Routes>
       {/* Rota pública */}
       <Route path="/login" element={<LoginPage />} />
-
+<Route
+  path="/redefinir-senha"
+  element={<ResetPasswordPage />}
+/>
       {/* Exige uma sessão autenticada */}
       <Route element={<ProtectedRoute />}>
         {/* Exige perfil ACTIVE, organization_id e role MASTER/LEADER */}

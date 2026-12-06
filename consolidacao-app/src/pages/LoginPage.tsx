@@ -1,5 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { HeartHandshake, LoaderCircle, LogIn, UserPlus } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  HeartHandshake,
+  LoaderCircle,
+  LogIn,
+  UserPlus,
+} from "lucide-react";
 import { useState } from "react";
 import {
   useForm,
@@ -34,6 +41,7 @@ export function LoginPage() {
   const { user, isLoading } = useAuth();
   const [mode, setMode] = useState<"LOGIN" | "REGISTER">("LOGIN");
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [isSendingResetEmail, setIsSendingResetEmail] = useState(false);
 
   const loginForm = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -56,6 +64,51 @@ export function LoginPage() {
     return <Navigate to="/" replace />;
   }
 
+  async function handleForgotPassword() {
+  setFeedback(null);
+
+  const email = loginForm.getValues("email").trim();
+  const emailValidation = loginSchema.shape.email.safeParse(email);
+
+  if (!emailValidation.success) {
+    loginForm.setError("email", {
+      type: "manual",
+      message: "Informe um e-mail válido para recuperar a senha.",
+    });
+    return;
+  }
+
+  setIsSendingResetEmail(true);
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/redefinir-senha`,
+  });
+
+  setIsSendingResetEmail(false);
+
+  if (error) {
+  console.error("Erro ao enviar e-mail de recuperação:", error);
+  setFeedback(`Erro ao enviar o e-mail: ${error.message}`);
+  return;
+}
+
+  setFeedback("Enviamos um link de recuperação para o seu e-mail.");
+}
+async function handleGoogleLogin() {
+  setFeedback(null);
+
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: window.location.origin,
+    },
+  });
+
+  if (error) {
+    console.error("Erro ao entrar com Google:", error);
+    setFeedback("Não foi possível iniciar o acesso com Google. Tente novamente.");
+  }
+}
   async function handleLogin(data: LoginFormData) {
     setFeedback(null);
 
@@ -145,11 +198,55 @@ export function LoginPage() {
               registration={loginForm.register("password")}
             />
 
+            <button
+  type="button"
+  onClick={() => void handleForgotPassword()}
+  disabled={isSendingResetEmail}
+  className="text-sm font-semibold text-paz-primary hover:text-paz-hover disabled:opacity-60"
+>
+  {isSendingResetEmail
+    ? "Enviando link..."
+    : "Esqueci minha senha"}
+</button>
+
             <SubmitButton
               isLoading={loginForm.formState.isSubmitting}
               label="Entrar"
               icon={<LogIn size={18} />}
             />
+
+            <button
+  type="button"
+  onClick={() => void handleGoogleLogin()}
+  className="inline-flex w-full items-center justify-center gap-3 rounded-xl border border-paz-border bg-white px-4 py-3 text-sm font-bold text-paz-text transition hover:bg-paz-background"
+>
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 48 48"
+    className="size-5"
+  >
+    <path
+      fill="#EA4335"
+      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
+      transform="translate(0 4)"
+    />
+    <path
+      fill="#4285F4"
+      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 38.05 46.98 31.92 46.98 24.55Z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19Z"
+      transform="translate(1 0)"
+    />
+    <path
+      fill="#34A853"
+      d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"
+    />
+  </svg>
+
+  Continuar com Google
+</button>
           </form>
         ) : (
           <form
@@ -231,26 +328,45 @@ function InputField({
   error,
   registration,
 }: InputFieldProps) {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPasswordField = type === "password";
+  const inputType =
+    isPasswordField && showPassword ? "text" : type;
+
   return (
     <label className="block">
-      <span className="mb-2 block text-sm font-bold text-paz-text"> {/* Ajustado text */}
+      <span className="mb-2 block text-sm font-bold text-paz-text">
         {label}
       </span>
 
-      <input
-        type={type}
-        autoComplete={autoComplete}
-        placeholder={placeholder}
-        {...registration}
-        className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-paz-text outline-none transition placeholder:text-paz-muted focus:ring-4 ${ // Ajustado rounded, text, placeholder
-          error
-            ? "border-paz-error focus:border-paz-error focus:ring-paz-error/20" // Ajustado border, focus, ring
-            : "border-paz-border focus:border-paz-primary focus:ring-paz-soft" // Ajustado border, focus, ring
-        }`}
-      />
+      <div className="relative">
+        <input
+          type={inputType}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+          {...registration}
+          className={`w-full rounded-xl border bg-white px-4 py-3 pr-12 text-sm text-paz-text outline-none transition placeholder:text-paz-muted focus:ring-4 ${
+            error
+              ? "border-paz-error focus:border-paz-error focus:ring-paz-error/20"
+              : "border-paz-border focus:border-paz-primary focus:ring-paz-soft"
+          }`}
+        />
+
+        {isPasswordField && (
+          <button
+            type="button"
+            onClick={() => setShowPassword((current) => !current)}
+            aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+            aria-pressed={showPassword}
+            className="absolute inset-y-0 right-3 flex items-center text-paz-muted transition hover:text-paz-primary"
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        )}
+      </div>
 
       {error && (
-        <span className="mt-1.5 block text-xs font-medium text-paz-error"> {/* Ajustado text */}
+        <span className="mt-1.5 block text-xs font-medium text-paz-error">
           {error}
         </span>
       )}

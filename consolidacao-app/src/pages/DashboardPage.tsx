@@ -11,6 +11,11 @@ import {
 import { useCallback, useEffect, useMemo, useState} from "react";
 import { Link } from "react-router-dom";
 
+import {
+  getChristmasWhatsAppUrl,
+  isChristmasCampaignActive,
+} from "../lib/whatsapp";
+
 import { getVisitors } from "../lib/visitors";
 
 import type { Visitor } from "../types/visitor";
@@ -443,20 +448,38 @@ function PendingVisitorItem({
         </Link>
 
         {visitor.phone && (
-          <a
-            href={getWhatsAppUrl(
-  visitor.phone,
-  visitor.name,
-  loggedUserFirstName,
-)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-paz-primary px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-paz-hover focus:outline-none focus:ring-2 focus:ring-paz-soft"
-          >
-            <Phone size={15} />
-            WhatsApp
-          </a>
+  <>
+    <a
+      href={getWhatsAppUrl(
+        visitor.phone,
+        visitor.name,
+        loggedUserFirstName,
+      )}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-paz-primary px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-paz-hover focus:outline-none focus:ring-2 focus:ring-paz-soft"
+    >
+      <Phone size={15} />
+      WhatsApp
+    </a>
+
+    {isChristmasCampaignActive() && (
+      <a
+        href={getChristmasWhatsAppUrl(
+          visitor.phone,
+          visitor.name,
+          loggedUserFirstName,
         )}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-200"
+      >
+        <MessageCircle size={15} />
+        Cantata de Natal
+      </a>
+    )}
+  </>
+)}
       </div>
     </div>
   );

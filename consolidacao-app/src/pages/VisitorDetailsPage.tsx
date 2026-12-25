@@ -749,42 +749,44 @@ const loggedUserFirstName = getFirstName(profile?.full_name);
               </p>
 
               {visitor.phone && (
-  <p className="flex items-center gap-2">
-    <Phone size={16} className="shrink-0 text-paz-muted" />
-    {visitor.phone}
+  <div className="space-y-3">
+    <p className="flex items-center gap-2 text-sm text-paz-text">
+      <Phone size={16} className="shrink-0 text-paz-muted" />
+      <span>{visitor.phone}</span>
+    </p>
 
-    {/* Link WhatsApp padrão que já existe */}
+    <div className="flex flex-wrap gap-2">
+  <a
+    href={getWhatsAppUrl(
+      visitor.phone,
+      visitor.name,
+      loggedUserFirstName,
+    )}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-green-500/10 px-3 py-2 text-xs font-bold text-green-600 transition hover:bg-green-500/20"
+  >
+    <Phone size={12} />
+    WhatsApp
+  </a>
+
+  {isChristmasCampaignActive() && (
     <a
-      href={getWhatsAppUrl(
+      href={getChristmasWhatsAppUrl(
         visitor.phone,
         visitor.name,
         loggedUserFirstName,
       )}
       target="_blank"
       rel="noopener noreferrer"
-      className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-2.5 py-0.5 text-xs font-bold text-green-600 transition hover:bg-green-500/20"
+      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-green-600/10 px-3 py-2 text-xs font-bold text-green-700 transition hover:bg-green-600/20"
     >
-      <Phone size={12} />
-      WhatsApp
+      <MessageCircle size={12} />
+      Cantata de Natal
     </a>
-
-    {/* Novo botão da Cantata */}
-    {isChristmasCampaignActive() && (
-      <a
-        href={getChristmasWhatsAppUrl(
-          visitor.phone,
-          visitor.name,
-          loggedUserFirstName,
-        )}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-green-600/10 px-2.5 py-0.5 text-xs font-bold text-green-700 transition hover:bg-green-600/20"
-      >
-        <MessageCircle size={12} />
-        Cantata de Natal
-      </a>
-    )}
-  </p>
+  )}
+</div>
+  </div>
 )}
 
               {visitor.address && (

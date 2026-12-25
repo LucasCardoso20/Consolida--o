@@ -439,48 +439,48 @@ function PendingVisitorItem({
         </div>
       </Link>
 
-      <div className="flex shrink-0 items-center gap-2">
-        <Link
-          to={`/visitantes/${visitor.id}`}
-          className="inline-flex items-center justify-center rounded-lg border border-paz-border bg-white px-3 py-2 text-xs font-bold text-paz-muted transition hover:bg-paz-soft focus:outline-none focus:ring-2 focus:ring-paz-soft"
-        >
-          Ver detalhes
-        </Link>
+      <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:shrink-0 sm:items-center">
+  <Link
+    to={`/visitantes/${visitor.id}`}
+    className="inline-flex items-center justify-center rounded-lg border border-paz-border bg-white px-3 py-2 text-xs font-bold text-paz-muted transition hover:bg-paz-soft focus:outline-none focus:ring-2 focus:ring-paz-soft"
+  >
+    Ver detalhes
+  </Link>
 
-        {visitor.phone && (
-  <>
-    <a
-      href={getWhatsAppUrl(
-        visitor.phone,
-        visitor.name,
-        loggedUserFirstName,
-      )}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-paz-primary px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-paz-hover focus:outline-none focus:ring-2 focus:ring-paz-soft"
-    >
-      <Phone size={15} />
-      WhatsApp
-    </a>
-
-    {isChristmasCampaignActive() && (
+  {visitor.phone && (
+    <>
       <a
-        href={getChristmasWhatsAppUrl(
+        href={getWhatsAppUrl(
           visitor.phone,
           visitor.name,
           loggedUserFirstName,
         )}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-200"
+        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-paz-primary px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-paz-hover focus:outline-none focus:ring-2 focus:ring-paz-soft"
       >
-        <MessageCircle size={15} />
-        Cantata de Natal
+        <Phone size={15} />
+        WhatsApp
       </a>
-    )}
-  </>
-)}
-      </div>
+
+      {isChristmasCampaignActive() && (
+        <a
+          href={getChristmasWhatsAppUrl(
+            visitor.phone,
+            visitor.name,
+            loggedUserFirstName,
+          )}
+          target="_blank"
+          rel="noreferrer"
+          className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-200 sm:col-span-1"
+        >
+          <MessageCircle size={15} />
+          Cantata de Natal
+        </a>
+      )}
+    </>
+  )}
+</div>
     </div>
   );
 }

@@ -21,7 +21,7 @@ export function getChristmasWhatsAppUrl(
   const message = encodeURIComponent(
     `Olá, ${visitorFirstName}! Tudo bem? Sou ${senderName} da Paz Church Curitiba 💛
 
-Faço parte da equipe de consolidação e estou passando aqui só pra dizer que foi uma alegria MUITO grande ter você com a gente na Cantata de Natal! Que bom que você veio!
+Faço parte da equipe de boas vindas e estou passando aqui só pra dizer que foi uma alegria MUITO grande ter você com a gente na Cantata de Natal! Que bom que você veio!
 
 A sua presença fez toda a diferença naquela noite, e a gente ficou muito feliz em te receber.
 

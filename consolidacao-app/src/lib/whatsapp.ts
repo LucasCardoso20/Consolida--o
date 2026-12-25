@@ -25,7 +25,7 @@ Faço parte da equipe de consolidação e estou passando aqui só pra dizer que 
 
 A sua presença fez toda a diferença naquela noite, e a gente ficou muito feliz em te receber.
 
-E eu não queria deixar passar: a gente vai ter o nosso *Culto de Primícias na virada do ano*, vai ser um momento muito especial pra entregar o ano novo nas mãos de Deus, e eu queria muito te convidar pra estar com a gente de novo! 🙏✨
+E eu não queria deixar passar: a gente vai ter o nosso *Culto de Primícias na virada do ano*,  dia: 31 de dezembro ás 22h30, vai ser um momento muito especial pra entregar o ano novo nas mãos de Deus, e eu queria muito te convidar pra estar com a gente de novo! 🙏✨
 
 E também queria te convidar pra conhecer uma *célula* pertinho de você. É um momento mais intimista, com café, conversa, oração e palavra. É onde a gente realmente cria família, sabe? Tenho certeza que você vai se sentir em casa.
 
@@ -35,4 +35,4 @@ Será um prazer te receber de novo! Você é muito bem-vindo(a) aqui. Deus te ab
   );
 
   return `https://wa.me/${phoneWithCountryCode}?text=${message}`;
-}
+} 
